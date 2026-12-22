@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#eaf9ff"/>
-      <stop offset="0.32" stop-color="#bde8f8"/>
-      <stop offset="0.68" stop-color="#77c7e6"/>
-      <stop offset="1" stop-color="#2f8fbe"/>
+      <stop offset="0" stop-color="#d6f1fc"/>
+      <stop offset="0.32" stop-color="#a4dcf4"/>
+      <stop offset="0.68" stop-color="#61b8df"/>
+      <stop offset="1" stop-color="#2682b5"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.78" cy="0.1" r="0.55">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.78"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#9bdcf2" stop-opacity="0.18"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8fd4ef" stop-opacity="0.20"/>
     </linearGradient>
     <linearGradient id="w2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d2f1fc" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#63b7dc" stop-opacity="0.30"/>
+      <stop offset="0" stop-color="#c8ecfb" stop-opacity="0.50"/>
+      <stop offset="1" stop-color="#4ba5d2" stop-opacity="0.30"/>
     </linearGradient>
     <linearGradient id="w3" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a5dff4" stop-opacity="0.48"/>
-      <stop offset="1" stop-color="#2e88b8" stop-opacity="0.36"/>
+      <stop offset="0" stop-color="#8fd4ee" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#1f7aab" stop-opacity="0.40"/>
     </linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
