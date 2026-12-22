@@ -46,15 +46,17 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
-.top nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.top nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .top nav a { color: var(--muted); font-size: .95rem; }
 .top nav a:hover { color: var(--accent); text-decoration: none; }
-#themeBtn, .mini {
+#themeBtn, #musicBtn {
   border: 1px solid var(--line); background: var(--panel); color: var(--text);
   border-radius: 8px; cursor: pointer; padding: 4px 10px; font-size: .9rem;
+  line-height: 1.6;
 }
+#musicBtn.playing { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 main { max-width: 880px; margin: 0 auto; padding: 0 6vw 64px; }
-.hero { padding: 76px 0 56px; }
+.hero { padding: 72px 0 52px; }
 .kicker { color: var(--accent); font-size: .9rem; letter-spacing: .08em; margin: 0 0 8px; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.25; margin: 0 0 16px; letter-spacing: -.02em; }
 h1 span { color: var(--accent); }
@@ -76,7 +78,27 @@ h1 span { color: var(--accent); }
 .block { padding: 36px 0; border-top: 1px solid var(--line); }
 h2 { font-size: 1.4rem; margin: 0 0 14px; }
 .block p { color: var(--muted); margin: 8px 0; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.section-head h2 { margin: 0 0 16px; }
+.hint { font-size: .82rem; color: var(--muted); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.links { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.link-card {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+  color: var(--text); transition: transform .15s, border-color .15s;
+}
+.link-card:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
+.link-card .ico {
+  flex: none; width: 40px; height: 40px; border-radius: 11px;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center;
+}
+.link-card .ico svg { width: 20px; height: 20px; fill: currentColor; }
+.link-card .body { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
+.link-card strong { font-size: 1rem; font-weight: 650; }
+.link-card small { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-card .arrow { margin-left: auto; color: var(--muted); font-size: 1.05rem; }
 .card {
   display: block; padding: 20px; border-radius: 14px;
   background: var(--panel); border: 1px solid var(--line); color: var(--text);
@@ -94,16 +116,26 @@ footer {
   border-top: 1px solid var(--line); display: flex; justify-content: space-between;
   gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .86rem;
 }
-
-</style>
+footer a { color: var(--muted); border-bottom: 1px dotted var(--line); }
+footer a:hover { color: var(--accent); text-decoration: none; }
+@media (max-width: 560px) {
+  .top { padding: 12px 5vw; }
+  .top nav { gap: 9px; }
+  .top nav a { font-size: .88rem; }
+}
+  </style>
 </head>
 <body>
+  <audio id="bgm" src="bgm.mp3" loop preload="auto" playsinline></audio>
+
   <header class="top">
     <a class="brand" href="#top">阿真</a>
     <nav>
+      <a href="#meters">电表</a>
       <a href="#about">关于</a>
       <a href="#works">作品</a>
       <a href="#contact">联系</a>
+      <button id="musicBtn" type="button" aria-label="播放背景音乐" title="背景音乐">♪</button>
       <button id="themeBtn" type="button" aria-label="切换明暗主题">◐</button>
     </nav>
   </header>
@@ -126,8 +158,33 @@ footer {
       </div>
       <p class="cite">——《给我一首歌的时间》</p>
       <div class="actions">
-        <a class="btn primary" href="#works">看看这里</a>
+        <a class="btn primary" href="#meters">查电表</a>
         <a class="btn" href="#contact">联系我</a>
+      </div>
+    </section>
+
+    <section id="meters" class="block">
+      <div class="section-head">
+        <h2>常用入口</h2>
+        <span class="hint">点开直接查询</span>
+      </div>
+      <div class="grid links">
+        <a class="link-card" href="https://azhen-campus.beacon.host/" target="_blank" rel="noopener">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.2h6.1L10 22l9.5-11.2h-6.1L13 2z"/></svg></span>
+          <span class="body">
+            <strong>校园电表</strong>
+            <small>azhen-campus.beacon.host</small>
+          </span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" href="https://azhen-meter-v2.beacon.host" target="_blank" rel="noopener">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.2h6.1L10 22l9.5-11.2h-6.1L13 2z"/></svg></span>
+          <span class="body">
+            <strong>电表 v2</strong>
+            <small>azhen-meter-v2.beacon.host</small>
+          </span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </section>
 
@@ -165,7 +222,7 @@ footer {
 
   <footer>
     <span>© <span id="year"></span> 阿真</span>
-    <span>纯静态站点 · 无第三方依赖</span>
+    <span>背景音乐：<a href="https://v.douyin.com/0xlHWKJGpB0/" target="_blank" rel="noopener">@阿真不𝙏𝘼𝙄帅创作的原声</a> · 纯静态站点</span>
   </footer>
 
   <script>
@@ -183,8 +240,33 @@ footer {
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
-})();
 
-</script>
+  var bgm = document.getElementById('bgm');
+  var musicBtn = document.getElementById('musicBtn');
+  var userPaused = false;
+  function sync() {
+    var on = !bgm.paused;
+    musicBtn.classList.toggle('playing', on);
+    musicBtn.textContent = on ? '♫' : '♪';
+    musicBtn.setAttribute('aria-label', on ? '暂停背景音乐' : '播放背景音乐');
+  }
+  function tryPlay() {
+    if (userPaused) return;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  bgm.addEventListener('play', sync);
+  bgm.addEventListener('pause', sync);
+  musicBtn.addEventListener('click', function () {
+    if (bgm.paused) { userPaused = false; tryPlay(); }
+    else { userPaused = true; bgm.pause(); }
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('#musicBtn')) return;
+    tryPlay();
+  });
+  tryPlay();
+})();
+  </script>
 </body>
 </html>
