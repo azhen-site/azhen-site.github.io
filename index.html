@@ -9,22 +9,42 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E7%9C%9F%3C/text%3E%3C/svg%3E">
   <style>
 :root {
-  --bg: #f8fafc;
-  --panel: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --accent: #4f46e5;
-  --accent-soft: #eef2ff;
+  --bg: #e9eef7;
+  --text: #0f2036;
+  --muted: #465a73;
+  --line: rgba(255, 255, 255, .6);
+  --accent: #c96a22;
+  --accent-deep: #9c4d14;
+  --accent-soft: rgba(201, 106, 34, .14);
+  --glass-tint: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.28));
+  --glass-inner: linear-gradient(135deg, rgba(255,255,255,.72), rgba(255,255,255,.40));
+  --glass-border: rgba(255,255,255,.78);
+  --glass-inner-border: rgba(255,255,255,.9);
+  --glass-highlight: rgba(255,255,255,.95);
+  --glass-shadow: 0 14px 40px rgba(24, 42, 68, .12);
+  --blob-a: linear-gradient(120deg, #c9d9ec, #e3ebf6);
+  --blob-b: linear-gradient(110deg, #f0b87c, #e38e4c);
+  --blob-c: linear-gradient(100deg, #bdd1e8, #dde7f4);
+  --blob-d: linear-gradient(120deg, rgba(247,205,158,.85), rgba(240,168,104,.45));
 }
 html[data-theme="dark"] {
-  --bg: #0b1120;
-  --panel: #131c31;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --line: #24324d;
-  --accent: #818cf8;
-  --accent-soft: #1e2545;
+  --bg: #081524;
+  --text: #f1f5f9;
+  --muted: #c6d3e2;
+  --line: rgba(255, 255, 255, .2);
+  --accent: #f2a65a;
+  --accent-deep: #c8782d;
+  --accent-soft: rgba(242, 166, 90, .18);
+  --glass-tint: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+  --glass-inner: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+  --glass-border: rgba(255,255,255,.24);
+  --glass-inner-border: rgba(255,255,255,.18);
+  --glass-highlight: rgba(255,255,255,.72);
+  --glass-shadow: 0 16px 42px rgba(2, 8, 18, .44);
+  --blob-a: linear-gradient(120deg, #14324f, #0c2238);
+  --blob-b: linear-gradient(110deg, #c9712e, #944a1d);
+  --blob-c: linear-gradient(100deg, #163854, #0b2033);
+  --blob-d: linear-gradient(120deg, rgba(226,139,66,.68), rgba(184,99,38,.22));
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -33,55 +53,97 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 16px/1.75 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  transition: background .2s, color .2s;
+  transition: color .2s;
+  min-height: 100vh;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+
+/* 背景：两种主色 + 比模糊范围更大的清晰形状，给玻璃提供可折射的层次 */
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
+.blob { position: absolute; border-radius: 48% 52% 62% 38% / 55% 42% 58% 45%; filter: blur(2px); }
+.blob-a { width: 96vw; height: 68vh; left: -24vw; top: -16vh; transform: rotate(-18deg); background: var(--blob-a); }
+.blob-b { width: 86vw; height: 54vh; right: -28vw; top: 14vh; transform: rotate(22deg); background: var(--blob-b); }
+.blob-c { width: 112vw; height: 58vh; left: -12vw; bottom: -24vh; transform: rotate(-8deg); background: var(--blob-c); }
+.blob-d { width: 64vw; height: 32vh; right: -10vw; bottom: 6vh; transform: rotate(-24deg); background: var(--blob-d); }
+
+/* 玻璃五步：① 模糊 ② 增色 ③ 叠白 ④ 亮边 ⑤ 折射高光 */
+.glass {
+  position: relative;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  background: var(--glass-tint);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 1px 1px 1px var(--glass-highlight),
+              inset -1px -1px 1px rgba(255,255,255,.08),
+              var(--glass-shadow);
+}
+.glass::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 80% at 10% -15%, rgba(255,255,255,.22), transparent 55%),
+              linear-gradient(115deg, transparent 28%, rgba(255,255,255,.11) 48%, transparent 64%);
+}
+.glass > * { position: relative; z-index: 1; }
+.glass-inner {
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-inner-border);
+  box-shadow: inset 1px 1px 1px var(--glass-highlight),
+              inset -1px -1px 1px rgba(255,255,255,.06);
+}
+
 .top {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; padding: 14px 6vw;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.1), 0 6px 24px rgba(2,8,18,.12);
 }
 .brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
 .top nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .top nav a { color: var(--muted); font-size: .95rem; }
 .top nav a:hover { color: var(--accent); text-decoration: none; }
 #themeBtn, #musicBtn {
-  border: 1px solid var(--line); background: var(--panel); color: var(--text);
-  border-radius: 8px; cursor: pointer; padding: 4px 10px; font-size: .9rem;
+  border: 1px solid var(--line); color: var(--text);
+  border-radius: 10px; cursor: pointer; padding: 4px 10px; font-size: .9rem;
   line-height: 1.6;
+  background: var(--glass-inner);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 1px 1px 1px var(--glass-highlight);
 }
 #musicBtn.playing { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-main { max-width: 880px; margin: 0 auto; padding: 0 6vw 64px; }
-.hero { padding: 72px 0 52px; }
+main { max-width: 880px; margin: 0 auto; padding: 0 6vw 48px; }
+.hero { padding: 36px 30px 34px; border-radius: 24px; margin: 36px 0 22px; }
 .avatar-wrap { display: flex; align-items: center; gap: 14px; margin: 0 0 26px; }
 .avatar {
   width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
-  border: 2px solid var(--line); box-shadow: 0 4px 16px rgba(15, 23, 42, .12);
+  border: 2px solid var(--glass-border);
+  box-shadow: inset 1px 1px 1px rgba(255,255,255,.8), 0 6px 22px rgba(2,8,18,.3);
 }
 .avatar-name { font-weight: 600; font-size: 1.02rem; color: var(--text); }
 .kicker { color: var(--accent); font-size: .9rem; letter-spacing: .08em; margin: 0 0 8px; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.25; margin: 0 0 16px; letter-spacing: -.02em; }
 h1 span { color: var(--accent); }
-.lyrics {
-  color: var(--text); font-size: 1.02rem; line-height: 2.05;
-  max-width: 34em; margin: 0 0 10px;
-  border-left: 3px solid var(--accent); padding-left: 16px;
-}
-.cite { color: var(--muted); font-size: .88rem; margin: 0 0 28px 19px; }
-.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
 .btn {
   display: inline-block; padding: 10px 20px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  color: var(--text);
   font-size: .95rem; font-weight: 600;
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-inner-border);
+  box-shadow: inset 1px 1px 1px var(--glass-highlight);
 }
 .btn:hover { text-decoration: none; border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  border-color: var(--glass-border); color: #fff;
+  box-shadow: inset 1px 1px 1px rgba(255,255,255,.5), 0 8px 24px rgba(2,8,18,.22);
+}
 .btn.primary:hover { opacity: .9; }
-.block { padding: 36px 0; border-top: 1px solid var(--line); }
+.block { padding: 26px 26px 28px; border-radius: 22px; margin: 20px 0; }
 h2 { font-size: 1.4rem; margin: 0 0 14px; }
 .block p { color: var(--muted); margin: 8px 0; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -91,7 +153,6 @@ h2 { font-size: 1.4rem; margin: 0 0 14px; }
 .links { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .link-card {
   display: flex; align-items: center; gap: 14px; padding: 16px 18px;
-  border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
   color: var(--text); transition: transform .15s, border-color .15s;
 }
 .link-card:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
@@ -99,15 +160,14 @@ h2 { font-size: 1.4rem; margin: 0 0 14px; }
   flex: none; width: 40px; height: 40px; border-radius: 11px;
   background: var(--accent-soft); color: var(--accent);
   display: grid; place-items: center;
+  box-shadow: inset 1px 1px 1px var(--glass-highlight);
 }
 .link-card .ico svg { width: 20px; height: 20px; fill: currentColor; }
 .link-card .body { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
 .link-card strong { font-size: 1rem; font-weight: 650; }
-.link-card small { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .link-card .arrow { margin-left: auto; color: var(--muted); font-size: 1.05rem; }
 .card {
   display: block; padding: 20px; border-radius: 14px;
-  background: var(--panel); border: 1px solid var(--line); color: var(--text);
   transition: transform .15s, border-color .15s;
 }
 .card:hover { transform: translateY(-3px); border-color: var(--accent); text-decoration: none; }
@@ -116,10 +176,11 @@ h2 { font-size: 1.4rem; margin: 0 0 14px; }
 .tag {
   display: inline-block; padding: 2px 9px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent); font-size: .78rem;
+  box-shadow: inset 1px 1px 1px var(--glass-highlight);
 }
 footer {
   max-width: 880px; margin: 0 auto; padding: 22px 6vw 40px;
-  border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+  display: flex; justify-content: space-between;
   gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .86rem;
 }
 footer a { color: var(--muted); border-bottom: 1px dotted var(--line); }
@@ -128,13 +189,22 @@ footer a:hover { color: var(--accent); text-decoration: none; }
   .top { padding: 12px 5vw; }
   .top nav { gap: 9px; }
   .top nav a { font-size: .88rem; }
+  .hero { padding: 28px 22px; margin: 24px 0 18px; }
+  .block { padding: 22px 20px; }
 }
   </style>
 </head>
 <body>
   <audio id="bgm" src="bgm.mp3" loop preload="auto" playsinline></audio>
 
-  <header class="top">
+  <div class="bg" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+    <div class="blob blob-d"></div>
+  </div>
+
+  <header class="top glass">
     <a class="brand" href="#top">阿真</a>
     <nav>
       <a href="#meters">入口</a>
@@ -147,7 +217,7 @@ footer a:hover { color: var(--accent); text-decoration: none; }
   </header>
 
   <main id="top">
-    <section class="hero">
+    <section class="hero glass">
       <div class="avatar-wrap">
         <img class="avatar" src="avatar.png" alt="阿真不𝙏𝘼𝙄帅">
         <span class="avatar-name">阿真不𝙏𝘼𝙄帅</span>
@@ -160,20 +230,20 @@ footer a:hover { color: var(--accent); text-decoration: none; }
       </div>
     </section>
 
-    <section id="meters" class="block">
+    <section id="meters" class="block glass">
       <div class="section-head">
         <h2>常用入口</h2>
         <span class="hint">点开直达</span>
       </div>
       <div class="grid links">
-        <a class="link-card" href="https://azhen-campus.beacon.host/" target="_blank" rel="noopener">
+        <a class="link-card glass-inner" href="https://azhen-campus.beacon.host/" target="_blank" rel="noopener">
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 9l10 6 10-6-10-6zm-7 9.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-4.8l-7 4.2-7-4.2z"/></svg></span>
           <span class="body">
             <strong>阿真高中校园《像素版》</strong>
           </span>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="link-card" href="https://azhen-meter-v2.beacon.host" target="_blank" rel="noopener">
+        <a class="link-card glass-inner" href="https://azhen-meter-v2.beacon.host" target="_blank" rel="noopener">
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.2h6.1L10 22l9.5-11.2h-6.1L13 2z"/></svg></span>
           <span class="body">
             <strong>电表</strong>
@@ -183,25 +253,25 @@ footer a:hover { color: var(--accent); text-decoration: none; }
       </div>
     </section>
 
-    <section id="about" class="block">
+    <section id="about" class="block glass">
       <h2>关于阿真</h2>
       <p>这里是阿真的小站，放几句喜欢的歌词，以后想到什么就往里加什么。</p>
     </section>
 
-    <section id="works" class="block">
+    <section id="works" class="block glass">
       <h2>以后放点什么</h2>
       <div class="grid">
-        <div class="card">
+        <div class="card glass-inner">
           <span class="tag">待补充</span>
           <h3>作品一</h3>
           <p>想放照片、文章或链接，告诉我就补上。</p>
         </div>
-        <div class="card">
+        <div class="card glass-inner">
           <span class="tag">待补充</span>
           <h3>作品二</h3>
           <p>位置留着，随时可以换。</p>
         </div>
-        <div class="card">
+        <div class="card glass-inner">
           <span class="tag">待补充</span>
           <h3>作品三</h3>
           <p>位置留着，随时可以换。</p>
@@ -209,7 +279,7 @@ footer a:hover { color: var(--accent); text-decoration: none; }
       </div>
     </section>
 
-    <section id="contact" class="block">
+    <section id="contact" class="block glass">
       <h2>联系我</h2>
       <p>这个人很懒还没有留下哦</p>
     </section>
