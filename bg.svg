@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eaf9ff"/>
+      <stop offset="0.32" stop-color="#bde8f8"/>
+      <stop offset="0.68" stop-color="#77c7e6"/>
+      <stop offset="1" stop-color="#2f8fbe"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.1" r="0.55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#9bdcf2" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d2f1fc" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#63b7dc" stop-opacity="0.30"/>
+    </linearGradient>
+    <linearGradient id="w3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a5dff4" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#2e88b8" stop-opacity="0.36"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sea)"/>
+  <rect width="1080" height="1920" fill="url(#glow)"/>
+  <path d="M0 430 C 210 290 430 530 690 390 C 860 300 980 320 1080 360 L1080 1920 L0 1920 Z" fill="url(#w1)"/>
+  <path d="M0 850 C 230 700 450 960 730 820 C 900 735 1000 760 1080 800 L1080 1920 L0 1920 Z" fill="url(#w2)"/>
+  <path d="M0 1320 C 260 1180 500 1430 780 1280 C 920 1210 1010 1230 1080 1260 L1080 1920 L0 1920 Z" fill="url(#w3)"/>
+  <path d="M-60 620 C 200 520 420 720 700 600 C 880 525 1000 540 1140 590" fill="none" stroke="url(#sheen)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-60 1080 C 220 975 460 1170 750 1040 C 910 965 1020 980 1140 1025" fill="none" stroke="url(#sheen)" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+  <path d="M-60 1540 C 240 1440 480 1620 760 1500 C 920 1430 1030 1445 1140 1485" fill="none" stroke="url(#sheen)" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+</svg>
