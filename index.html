@@ -57,6 +57,12 @@ a:hover { text-decoration: underline; }
 #musicBtn.playing { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 main { max-width: 880px; margin: 0 auto; padding: 0 6vw 64px; }
 .hero { padding: 72px 0 52px; }
+.avatar-wrap { display: flex; align-items: center; gap: 14px; margin: 0 0 26px; }
+.avatar {
+  width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--line); box-shadow: 0 4px 16px rgba(15, 23, 42, .12);
+}
+.avatar-name { font-weight: 600; font-size: 1.02rem; color: var(--text); }
 .kicker { color: var(--accent); font-size: .9rem; letter-spacing: .08em; margin: 0 0 8px; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.25; margin: 0 0 16px; letter-spacing: -.02em; }
 h1 span { color: var(--accent); }
@@ -142,6 +148,10 @@ footer a:hover { color: var(--accent); text-decoration: none; }
 
   <main id="top">
     <section class="hero">
+      <div class="avatar-wrap">
+        <img class="avatar" src="avatar.jpg" alt="阿真不𝙏𝘼𝙄帅">
+        <span class="avatar-name">阿真不𝙏𝘼𝙄帅</span>
+      </div>
       <p class="kicker">欢迎来到阿真的网站</p>
       <h1>你好，我是 <span>阿真</span>。</h1>
       <div class="actions">
