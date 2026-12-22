@@ -265,6 +265,16 @@ footer a:hover { color: var(--accent); text-decoration: none; }
     if (e.target.closest && e.target.closest('#musicBtn')) return;
     tryPlay();
   });
+  var wasPlayingBeforeHide = true;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      wasPlayingBeforeHide = !bgm.paused;
+      bgm.pause();
+    } else if (wasPlayingBeforeHide && !userPaused) {
+      tryPlay();
+    }
+  });
+  window.addEventListener('pagehide', function () { bgm.pause(); });
   tryPlay();
 })();
   </script>
