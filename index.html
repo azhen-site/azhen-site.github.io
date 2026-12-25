@@ -418,10 +418,6 @@ footer {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  document.getElementById('footTop').addEventListener('click', function (e) {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
   var lu = document.getElementById('lastUpdated');
   try {
     var d = new Date(document.lastModified);
