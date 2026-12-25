@@ -95,7 +95,7 @@ a:hover { text-decoration: underline; }
 .top nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .top nav a { color: var(--muted); font-size: .95rem; }
 .top nav a:hover { color: var(--accent); text-decoration: none; }
-#themeBtn, #musicBtn {
+#themeBtn, #musicBtn, #nextBtn {
   border: 1px solid var(--line); color: var(--text);
   border-radius: 999px; cursor: pointer; padding: 4px 12px; font-size: .9rem;
   line-height: 1.6;
@@ -176,6 +176,14 @@ footer {
 }
 footer a { color: var(--muted); border-bottom: 1px dotted var(--line); }
 footer a:hover { color: var(--accent); text-decoration: none; }
+#toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+  padding: 8px 16px; border-radius: 999px; font-size: .85rem; color: var(--text);
+  background: var(--glass-inner); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 20; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
 @media (max-width: 560px) {
   .top { padding: 12px 5vw; }
   .top nav { gap: 9px; }
@@ -186,7 +194,8 @@ footer a:hover { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
-  <audio id="bgm" src="bgm.mp3" loop preload="auto" playsinline></audio>
+  <audio id="bgm" preload="auto" playsinline></audio>
+  <div id="toast" aria-live="polite"></div>
 
   <div class="bg" aria-hidden="true">
   </div>
@@ -198,6 +207,7 @@ footer a:hover { color: var(--accent); text-decoration: none; }
       <a href="#about">关于</a>
       <a href="#works">作品</a>
       <a href="#contact">联系</a>
+      <button id="nextBtn" type="button" aria-label="下一首" title="下一首">⏭</button>
       <button id="musicBtn" type="button" aria-label="播放背景音乐" title="背景音乐">♪</button>
       <button id="themeBtn" type="button" aria-label="切换明暗主题">◐</button>
     </nav>
@@ -216,6 +226,12 @@ footer a:hover { color: var(--accent); text-decoration: none; }
         <a class="btn" href="#contact">联系我</a>
       </div>
     </section>
+
+    <section id="now" class="block glass">
+      <h2>最近在做什么</h2>
+      <p>在折腾自己的小站，把喜欢的歌一点点放进来。</p>
+    </section>
+
 
     <section id="meters" class="block glass">
       <div class="section-head">
@@ -296,9 +312,38 @@ footer a:hover { color: var(--accent); text-decoration: none; }
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  var PLAYLIST = [
+    { file: 'bgm.mp3',  name: '绿色（dj版）' },
+    { file: 'bgm2.mp3', name: '给我一首歌的时间' }
+  ];
   var bgm = document.getElementById('bgm');
   var musicBtn = document.getElementById('musicBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var toastEl = document.getElementById('toast');
   var userPaused = false;
+  var order = [];
+  var pos = 0;
+  for (var i = 0; i < PLAYLIST.length; i++) order.push(i);
+  for (var k = order.length - 1; k > 0; k--) {
+    var j = Math.floor(Math.random() * (k + 1));
+    var tmp = order[k]; order[k] = order[j]; order[j] = tmp;
+  }
+  var toastTimer;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+  function currentIndex() { return order[pos % order.length]; }
+  function loadCurrent() {
+    var t = PLAYLIST[currentIndex()];
+    bgm.src = t.file;
+    bgm.loop = PLAYLIST.length === 1;
+    musicBtn.title = '背景音乐：' + t.name;
+    toast('♪ ' + t.name);
+  }
   function sync() {
     var on = !bgm.paused;
     musicBtn.classList.toggle('playing', on);
@@ -310,14 +355,26 @@ footer a:hover { color: var(--accent); text-decoration: none; }
     var p = bgm.play();
     if (p && p.catch) p.catch(function () {});
   }
+  function nextTrack(play) {
+    pos++;
+    loadCurrent();
+    if (play) tryPlay();
+  }
   bgm.addEventListener('play', sync);
   bgm.addEventListener('pause', sync);
+  bgm.addEventListener('ended', function () {
+    if (PLAYLIST.length > 1) nextTrack(true);
+  });
   musicBtn.addEventListener('click', function () {
     if (bgm.paused) { userPaused = false; tryPlay(); }
     else { userPaused = true; bgm.pause(); }
   });
+  nextBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    nextTrack(!bgm.paused || !userPaused);
+  });
   document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('#musicBtn')) return;
+    if (e.target.closest && e.target.closest('#musicBtn, #nextBtn')) return;
     tryPlay();
   });
   var wasPlayingBeforeHide = true;
@@ -330,6 +387,7 @@ footer a:hover { color: var(--accent); text-decoration: none; }
     }
   });
   window.addEventListener('pagehide', function () { bgm.pause(); });
+  loadCurrent();
   tryPlay();
 })();
   </script>
