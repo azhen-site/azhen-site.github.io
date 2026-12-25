@@ -170,12 +170,25 @@ h2 { font-size: 1.4rem; margin: 0 0 14px; }
   box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 footer {
-  max-width: 880px; margin: 0 auto; padding: 22px 6vw 40px;
-  display: flex; justify-content: space-between;
-  gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .86rem;
+  max-width: 880px; margin: 26px auto 0; padding: 26px 6vw 36px;
+  color: var(--muted); font-size: .86rem;
+  border-top: 1px solid var(--line);
 }
-footer a { color: var(--muted); border-bottom: 1px dotted var(--line); }
-footer a:hover { color: var(--accent); text-decoration: none; }
+.foot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.foot-brand strong { display: block; color: var(--text); font-size: 1.05rem; letter-spacing: .04em; }
+.foot-brand p { margin: 6px 0 0; font-size: .82rem; }
+.foot-nav { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 4px; }
+.foot-nav a { color: var(--muted); }
+.foot-nav a:hover { color: var(--accent); text-decoration: none; }
+.foot-bottom { margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--line);
+  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .78rem; }
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 40; transition: width .1s; }
+#toTop { position: fixed; right: 18px; bottom: 22px; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--glass-inner); color: var(--text);
+  font-size: 1rem; cursor: pointer; display: grid; place-items: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; }
+#toTop.show { opacity: 1; pointer-events: auto; }
+#toTop:hover { transform: translateY(-2px); }
 #toast {
   position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
   padding: 8px 16px; border-radius: 999px; font-size: .85rem; color: var(--text);
@@ -194,6 +207,7 @@ footer a:hover { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
+  <div id="progress" aria-hidden="true"></div>
   <audio id="bgm" preload="auto" playsinline></audio>
   <div id="toast" aria-live="polite"></div>
 
@@ -293,8 +307,26 @@ footer a:hover { color: var(--accent); text-decoration: none; }
   </main>
 
   <footer>
-    <span>© <span id="year"></span> 阿真</span>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <strong>阿真</strong>
+        <p>随便记点喜欢的东西。</p>
+      </div>
+      <nav class="foot-nav">
+        <a href="#meters">入口</a>
+        <a href="#about">关于</a>
+        <a href="#works">作品</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <a href="#top" id="footTop">回到顶部 ↑</a>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> 阿真 · 保留所有权利</span>
+      <span>最后更新：<span id="lastUpdated"></span> · Designed &amp; built by 阿真</span>
+    </div>
   </footer>
+
+  <button id="toTop" type="button" aria-label="回到顶部">↑</button>
 
   <script>
 (function () {
@@ -387,6 +419,32 @@ footer a:hover { color: var(--accent); text-decoration: none; }
     }
   });
   window.addEventListener('pagehide', function () { bgm.pause(); });
+  var prog = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var el = document.documentElement;
+    var max = el.scrollHeight - el.clientHeight;
+    var y = window.pageYOffset || el.scrollTop || 0;
+    prog.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+    toTop.classList.toggle('show', y > 320);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.getElementById('footTop').addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  var lu = document.getElementById('lastUpdated');
+  try {
+    var d = new Date(document.lastModified);
+    if (!isNaN(d.getTime())) {
+      var mm = d.getMonth() + 1, dd = d.getDate();
+      lu.textContent = d.getFullYear() + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+    }
+  } catch (e) {}
+  onScroll();
+
   loadCurrent();
   tryPlay();
 })();
