@@ -95,7 +95,7 @@ a:hover { text-decoration: underline; }
 .top nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .top nav a { color: var(--muted); font-size: .95rem; }
 .top nav a:hover { color: var(--accent); text-decoration: none; }
-#themeBtn, #musicBtn, #nextBtn {
+#themeBtn, #musicBtn, #listBtn {
   border: 1px solid var(--line); color: var(--text);
   border-radius: 999px; cursor: pointer; padding: 4px 12px; font-size: .9rem;
   line-height: 1.6;
@@ -197,6 +197,55 @@ footer {
   opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 20; white-space: nowrap;
 }
 #toast.show { opacity: 1; }
+/* 歌词：屏幕左上角悬浮，不占布局、不挡点击 */
+#lyric {
+  position: fixed; left: 14px; top: 64px; z-index: 8;
+  max-width: min(72vw, 440px); pointer-events: none;
+  font-size: .86rem; line-height: 1.5; color: var(--text);
+  text-shadow: 0 1px 8px rgba(255,255,255,.35);
+  opacity: 0; transition: opacity .32s ease;
+}
+#lyric.show { opacity: .9; }
+html[data-theme="dark"] #lyric { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+#lyric span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 歌单面板 */
+#plWrap {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(4, 24, 40, 0); opacity: 0; pointer-events: none;
+  transition: opacity .22s ease;
+}
+#plWrap.open { background: rgba(4, 24, 40, .32); opacity: 1; pointer-events: auto; }
+#plCard {
+  width: 100%; max-width: 430px; max-height: 70vh; overflow-y: auto;
+  border-radius: 24px; padding: 16px 12px 10px;
+  transform: translateY(16px); transition: transform .22s ease;
+}
+#plWrap.open #plCard { transform: translateY(0); }
+.pl-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px 10px;
+}
+.pl-head strong { font-size: 1.05rem; }
+#plClose {
+  border: 0; background: transparent; color: var(--muted);
+  font-size: 1rem; cursor: pointer; padding: 4px 8px; border-radius: 999px;
+}
+#plClose:hover { color: var(--accent); }
+.pl-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 10px; border: 0; border-radius: 14px;
+  background: transparent; color: var(--text); font: inherit;
+  font-size: .95rem; text-align: left; cursor: pointer;
+}
+.pl-item:hover { background: rgba(255,255,255,.12); }
+.pl-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.pl-num { flex: none; width: 22px; text-align: center; font-size: .82rem; color: var(--muted); }
+.pl-item.active .pl-num { color: var(--accent); }
+.pl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-dur { margin-left: auto; flex: none; font-size: .78rem; color: var(--muted); }
+.pl-item.active .pl-dur { color: var(--accent); }
 @media (max-width: 560px) {
   .top { padding: 12px 5vw; }
   .top nav { gap: 9px; }
@@ -221,11 +270,13 @@ footer {
       <a href="#about">关于</a>
       <a href="#works">作品</a>
       <a href="#contact">联系</a>
-      <button id="nextBtn" type="button" aria-label="下一首" title="下一首">⏭</button>
+      <button id="listBtn" type="button" aria-label="打开歌单" title="歌单">☰</button>
       <button id="musicBtn" type="button" aria-label="播放背景音乐" title="背景音乐">♪</button>
       <button id="themeBtn" type="button" aria-label="切换明暗主题">◐</button>
     </nav>
   </header>
+
+  <div id="lyric" aria-hidden="true"><span id="lyricText"></span></div>
 
   <main id="top">
     <section class="hero glass">
@@ -313,6 +364,16 @@ footer {
     </div>
   </footer>
 
+  <div id="plWrap" aria-hidden="true">
+    <div id="plCard" class="glass" role="dialog" aria-modal="true" aria-label="歌单">
+      <div class="pl-head">
+        <strong>歌单</strong>
+        <button id="plClose" type="button" aria-label="关闭歌单">✕</button>
+      </div>
+      <div id="plList"></div>
+    </div>
+  </div>
+
   <button id="toTop" type="button" aria-label="回到顶部">↑</button>
 
   <script>
@@ -332,16 +393,148 @@ footer {
   document.getElementById('year').textContent = new Date().getFullYear();
 
   var PLAYLIST = [
-    { file: 'bgm.mp3',  name: '绿色（dj版）' },
-    { file: 'bgm2.mp3', name: '给我一首歌的时间' },
-    { file: 'bgm3.mp3', name: '人生不过三万天' },
-    { file: 'bgm4.mp3', name: '爱是无畏的冒险' },
-    { file: 'bgm5.mp3', name: '都选C（缝纫机乐队）' },
-    { file: 'bgm6.mp3', name: '幻听（DJ版）' }
+    { file: 'bgm.mp3',  name: '绿色（dj版）', dur: '1:06' },
+    { file: 'bgm2.mp3', name: '给我一首歌的时间', dur: '1:23' },
+    { file: 'bgm3.mp3', name: '世界这么大还是遇见你（DJ版）', dur: '0:24' },
+    { file: 'bgm4.mp3', name: '爱是无畏的冒险', dur: '0:58' },
+    { file: 'bgm5.mp3', name: '都选C（缝纫机乐队）', dur: '3:02' },
+    { file: 'bgm6.mp3', name: '幻听（DJ版）', dur: '0:30' }
+  ];
+  var LYRICS = [
+    [
+      [2.0, '彩虹褪了色 我给你亮绿灯'],
+      [3.5, '说不痛苦那是假的'],
+      [6.0, '毕竟我的心也是肉做的'],
+      [10.0, '你离开时我心里的彩虹'],
+      [14.0, '就变成灰色'],
+      [18.5, '说不心酸那是假的'],
+      [21.5, '如果我真的没那么爱过'],
+      [24.5, '爱着一个没有灵魂的人'],
+      [28.0, '世界都是黑色'],
+      [32.0, '若不是你突然闯进我生活'],
+      [36.0, '我怎会把死守的寂寞放任了'],
+      [40.0, '爱我的话你都说'],
+      [42.0, '爱我的事你不做'],
+      [44.0, '我却把甜言蜜语当做你爱我的躯壳'],
+      [48.0, '你的悲伤难过我不参破'],
+      [51.5, '我也会把曾经的且过当施舍'],
+      [55.0, '不去计较你太多'],
+      [57.0, '从此你在我心里'],
+      [59.0, '只剩绿色'],
+      [62.5, '']
+    ],
+    [
+      [2.0, '雨淋湿了天空 毁得很讲究'],
+      [5.5, '你说你不懂 为何在这时牵手'],
+      [10.0, '我晒干了沉默 悔得很冲动'],
+      [13.0, '就算这是做错 也只是怕错过'],
+      [17.0, '在一起叫梦 分开了叫痛'],
+      [20.5, '是不是说 没有做完的梦最痛'],
+      [24.0, '迷路的后果 我能承受'],
+      [27.5, '这最后的出口 在爱过了才有'],
+      [33.5, '能不能给我一首歌的时间'],
+      [37.5, '紧紧的把那拥抱变成永远'],
+      [42.0, '在我的怀里 你不用害怕失眠'],
+      [45.0, '哦 如果你想忘记我也能失忆'],
+      [49.0, '能不能给我一首歌的时间'],
+      [52.0, '把故事听到最后才说再见'],
+      [56.0, '你送我的眼泪 让它留在雨天'],
+      [59.5, '哦 越过你划的线'],
+      [61.5, '我定了勇气的终点'],
+      [64.0, '']
+    ],
+    [
+      [0.0, '一起做过梦'],
+      [2.0, '有一天我们会重逢故里'],
+      [7.0, '世界这么大还是遇见你'],
+      [11.0, '一起走过许多个四季'],
+      [15.0, '天南地北'],
+      [16.5, '别忘记我们之间的情谊'],
+      [21.5, '']
+    ],
+    [
+      [0.0, '无所畏惧的冒险'],
+      [4.0, '多想在你的身边'],
+      [7.5, '爱是纯真的浪漫'],
+      [10.5, '无解的答案'],
+      [14.0, '错过了你 就像错过这世界'],
+      [21.0, '我愿为你放下所有 不顾一切'],
+      [27.5, '会不会是我一厢情愿'],
+      [31.5, '独自承受我不知疲倦'],
+      [35.0, '会不会是我贪得无厌'],
+      [38.0, '让你说变就变'],
+      [41.5, '我我我 到底做错了什么'],
+      [45.0, '我我我 怎么要假装难过'],
+      [48.0, '我我我 并不想一瞬花火'],
+      [51.5, '谁曾想苟活'],
+      [55.0, '']
+    ],
+    [
+      [4.0, '你总是提出问题'],
+      [8.0, '后面挂着ABC'],
+      [12.0, '我填上ACDC'],
+      [14.5, '你却骂我是烂泥'],
+      [19.0, '我只想保持本色'],
+      [22.0, '和少年的心气'],
+      [26.0, '我淋着十一月的雨'],
+      [29.0, '听你骂我没出息'],
+      [32.0, '为梦想灼伤了自己'],
+      [35.0, '也不要平庸的喘息'],
+      [38.0, '我要的并不在这里'],
+      [42.0, '你给的答案没意义'],
+      [46.0, '此刻我怎么可以输给你'],
+      [49.5, '所以我每一个都选C'],
+      [52.0, '就用最轻轻松松的一笔'],
+      [56.0, '毁掉你所有的问题'],
+      [59.0, '都选C 都选C 都选C'],
+      [70.0, ''],
+      [75.0, '你问我长大了以后'],
+      [78.0, '搞科研还是开飞机'],
+      [82.0, '你问我成功的定义'],
+      [85.0, '是锦旗还是老中医'],
+      [89.0, '我说我只想做个快乐的自己'],
+      [96.0, '你说我不懂得问题'],
+      [99.0, '我说你懂个屁'],
+      [102.0, '为梦想灼伤了自己'],
+      [105.0, '也不要平庸的喘息'],
+      [109.0, '我要的并不在这里'],
+      [112.0, '你给的答案没意义'],
+      [117.0, '此刻我怎么可以输给你'],
+      [120.0, '所以我每一个都选C'],
+      [123.0, '就用最轻轻松松的一笔'],
+      [126.5, '毁掉你所有的问题'],
+      [131.0, '为梦想灼伤了自己'],
+      [134.0, '也不要平庸的喘息'],
+      [137.0, '我要的并不在这里'],
+      [140.0, '你给的答案没意义'],
+      [145.0, '此刻我怎么可以输给你'],
+      [148.0, '所以我每一个都选C'],
+      [151.0, '就用最轻轻松松的一笔'],
+      [155.0, '毁掉你所有的问题'],
+      [159.0, '都选C'],
+      [167.0, '都选C 都选C 都选C'],
+      [175.0, '']
+    ],
+    [
+      [2.0, '如今一个人听歌总是会觉得失落'],
+      [6.2, '幻听你在我的耳边轻轻诉说'],
+      [9.6, '夜色多温柔'],
+      [12.0, '你有多爱我'],
+      [15.6, '如今一个人听歌总是会觉得难过'],
+      [20.5, '爱已不在这里我却还没走脱'],
+      [23.5, '列表里的歌'],
+      [26.8, '随过往流动'],
+      [30.3, '']
+    ]
   ];
   var bgm = document.getElementById('bgm');
   var musicBtn = document.getElementById('musicBtn');
-  var nextBtn = document.getElementById('nextBtn');
+  var listBtn = document.getElementById('listBtn');
+  var plWrap = document.getElementById('plWrap');
+  var plList = document.getElementById('plList');
+  var plClose = document.getElementById('plClose');
+  var lyricEl = document.getElementById('lyric');
+  var lyricText = document.getElementById('lyricText');
   var toastEl = document.getElementById('toast');
   var userPaused = false;
   var order = [];
@@ -360,11 +553,68 @@ footer {
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
   }
   function currentIndex() { return order[pos % order.length]; }
+  function renderPlaylist() {
+    plList.innerHTML = '';
+    var active = currentIndex();
+    for (var n = 0; n < PLAYLIST.length; n++) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'pl-item' + (n === active ? ' active' : '');
+      row.setAttribute('data-i', n);
+      var num = document.createElement('span');
+      num.className = 'pl-num';
+      num.textContent = n === active ? '♪' : String(n + 1);
+      var name = document.createElement('span');
+      name.className = 'pl-name';
+      name.textContent = PLAYLIST[n].name;
+      var dur = document.createElement('span');
+      dur.className = 'pl-dur';
+      dur.textContent = PLAYLIST[n].dur;
+      row.appendChild(num); row.appendChild(name); row.appendChild(dur);
+      plList.appendChild(row);
+    }
+  }
+  function openPlaylist() {
+    renderPlaylist();
+    plWrap.classList.add('open');
+    plWrap.setAttribute('aria-hidden', 'false');
+  }
+  function closePlaylist() {
+    plWrap.classList.remove('open');
+    plWrap.setAttribute('aria-hidden', 'true');
+  }
+  var shownLyric = null;
+  var lyricSwapTimer;
+  function resetLyric() {
+    shownLyric = null;
+    clearTimeout(lyricSwapTimer);
+    lyricEl.classList.remove('show');
+    lyricText.textContent = '';
+  }
+  function updateLyric() {
+    var lines = LYRICS[currentIndex()] || [];
+    var t = bgm.currentTime || 0;
+    var text = '';
+    for (var n = 0; n < lines.length; n++) {
+      if (t >= lines[n][0]) text = lines[n][1];
+      else break;
+    }
+    if (text === shownLyric) return;
+    shownLyric = text;
+    clearTimeout(lyricSwapTimer);
+    lyricEl.classList.remove('show');
+    lyricSwapTimer = setTimeout(function () {
+      lyricText.textContent = text;
+      if (text) lyricEl.classList.add('show');
+    }, 320);
+  }
   function loadCurrent() {
     var t = PLAYLIST[currentIndex()];
     bgm.src = t.file;
     bgm.loop = PLAYLIST.length === 1;
     musicBtn.title = '背景音乐：' + t.name;
+    resetLyric();
+    renderPlaylist();
     toast('♪ ' + t.name);
   }
   function sync() {
@@ -383,8 +633,18 @@ footer {
     loadCurrent();
     if (play) tryPlay();
   }
+  function selectTrack(i) {
+    var p = order.indexOf(i);
+    if (p >= 0) pos = p;
+    userPaused = false;
+    loadCurrent();
+    tryPlay();
+    closePlaylist();
+  }
   bgm.addEventListener('play', sync);
   bgm.addEventListener('pause', sync);
+  bgm.addEventListener('timeupdate', updateLyric);
+  bgm.addEventListener('seeked', updateLyric);
   bgm.addEventListener('ended', function () {
     if (PLAYLIST.length > 1) nextTrack(true);
   });
@@ -392,12 +652,24 @@ footer {
     if (bgm.paused) { userPaused = false; tryPlay(); }
     else { userPaused = true; bgm.pause(); }
   });
-  nextBtn.addEventListener('click', function (e) {
+  listBtn.addEventListener('click', function (e) {
     e.stopPropagation();
-    nextTrack(!bgm.paused || !userPaused);
+    if (plWrap.classList.contains('open')) closePlaylist(); else openPlaylist();
+  });
+  plClose.addEventListener('click', closePlaylist);
+  plWrap.addEventListener('click', function (e) {
+    if (e.target === plWrap) closePlaylist();
+  });
+  plList.addEventListener('click', function (e) {
+    var row = e.target.closest && e.target.closest('.pl-item');
+    if (!row) return;
+    selectTrack(parseInt(row.getAttribute('data-i'), 10));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePlaylist();
   });
   document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('#musicBtn, #nextBtn')) return;
+    if (e.target.closest && e.target.closest('#musicBtn, #listBtn, #plWrap')) return;
     tryPlay();
   });
   var wasPlayingBeforeHide = true;
@@ -422,6 +694,12 @@ footer {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  var headEl = document.querySelector('header.top');
+  function placeLyric() {
+    if (headEl && lyricEl) lyricEl.style.top = (headEl.getBoundingClientRect().bottom + 8) + 'px';
+  }
+  window.addEventListener('resize', placeLyric);
+  placeLyric();
   var lu = document.getElementById('lastUpdated');
   try {
     var d = new Date(document.lastModified);
