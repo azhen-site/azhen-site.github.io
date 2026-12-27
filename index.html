@@ -86,11 +86,12 @@ a:hover { text-decoration: underline; }
 
 .top {
   position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 14px 6vw;
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 2px; padding: 14px 6vw;
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
   box-shadow: 0 6px 24px rgba(18, 78, 116, .10);
 }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
 .top nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .top nav a { color: var(--muted); font-size: .95rem; }
@@ -197,16 +198,15 @@ footer {
   opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 20; white-space: nowrap;
 }
 #toast.show { opacity: 1; }
-/* 歌词：屏幕左上角悬浮，不占布局、不挡点击 */
+/* 歌词：顶栏“阿真”下方，单行渐隐渐显 */
 #lyric {
-  position: fixed; left: 14px; top: 64px; z-index: 8;
-  max-width: min(72vw, 440px); pointer-events: none;
-  font-size: .86rem; line-height: 1.5; color: var(--text);
-  text-shadow: 0 1px 8px rgba(255,255,255,.35);
+  align-self: flex-start; max-width: 100%; min-height: 1.25em;
+  pointer-events: none;
+  font-size: .74rem; line-height: 1.25; font-weight: 500;
+  color: var(--muted);
   opacity: 0; transition: opacity .32s ease;
 }
 #lyric.show { opacity: .9; }
-html[data-theme="dark"] #lyric { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
 #lyric span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 歌单面板 */
 #plWrap {
@@ -264,19 +264,20 @@ html[data-theme="dark"] #lyric { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
   </div>
 
   <header class="top glass">
-    <a class="brand" href="#top">阿真</a>
-    <nav>
-      <a href="#meters">入口</a>
-      <a href="#about">关于</a>
-      <a href="#works">作品</a>
-      <a href="#contact">联系</a>
-      <button id="listBtn" type="button" aria-label="打开歌单" title="歌单">☰</button>
-      <button id="musicBtn" type="button" aria-label="播放背景音乐" title="背景音乐">♪</button>
-      <button id="themeBtn" type="button" aria-label="切换明暗主题">◐</button>
-    </nav>
+    <div class="top-row">
+      <a class="brand" href="#top">阿真</a>
+      <nav>
+        <a href="#meters">入口</a>
+        <a href="#about">关于</a>
+        <a href="#works">作品</a>
+        <a href="#contact">联系</a>
+        <button id="listBtn" type="button" aria-label="打开歌单" title="歌单">☰</button>
+        <button id="musicBtn" type="button" aria-label="播放背景音乐" title="背景音乐">♪</button>
+        <button id="themeBtn" type="button" aria-label="切换明暗主题">◐</button>
+      </nav>
+    </div>
+    <div id="lyric" aria-hidden="true"><span id="lyricText"></span></div>
   </header>
-
-  <div id="lyric" aria-hidden="true"><span id="lyricText"></span></div>
 
   <main id="top">
     <section class="hero glass">
@@ -516,15 +517,15 @@ html[data-theme="dark"] #lyric { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
       [175.0, '']
     ],
     [
-      [2.0, '如今一个人听歌总是会觉得失落'],
-      [6.2, '幻听你在我的耳边轻轻诉说'],
-      [9.6, '夜色多温柔'],
-      [12.0, '你有多爱我'],
-      [15.6, '如今一个人听歌总是会觉得难过'],
-      [20.5, '爱已不在这里我却还没走脱'],
-      [23.5, '列表里的歌'],
-      [26.8, '随过往流动'],
-      [30.3, '']
+      [0.0, '如今一个人听歌总是会觉得失落'],
+      [2.8, '幻听你在我的耳边轻轻诉说'],
+      [6.6, '夜色多温柔'],
+      [8.7, '你有多爱我'],
+      [14.2, '如今一个人听歌总是会觉得难过'],
+      [19.3, '爱已不在这里我却还没走脱'],
+      [23.2, '列表里的歌'],
+      [25.2, '随过往流动'],
+      [29.6, '']
     ]
   ];
   var bgm = document.getElementById('bgm');
@@ -694,12 +695,6 @@ html[data-theme="dark"] #lyric { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  var headEl = document.querySelector('header.top');
-  function placeLyric() {
-    if (headEl && lyricEl) lyricEl.style.top = (headEl.getBoundingClientRect().bottom + 8) + 'px';
-  }
-  window.addEventListener('resize', placeLyric);
-  placeLyric();
   var lu = document.getElementById('lastUpdated');
   try {
     var d = new Date(document.lastModified);
