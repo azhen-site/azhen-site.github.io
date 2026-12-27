@@ -200,14 +200,16 @@ footer {
 #toast.show { opacity: 1; }
 /* 歌词：顶栏“阿真”下方，单行渐隐渐显 */
 #lyric {
-  align-self: flex-start; max-width: 100%; min-height: 1.25em;
-  pointer-events: none;
+  display: grid; width: 100%; min-height: 1.25em; pointer-events: none;
   font-size: .74rem; line-height: 1.25; font-weight: 500;
   color: var(--muted);
-  opacity: 0; transition: opacity .32s ease;
 }
-#lyric.show { opacity: .9; }
-#lyric span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lyric span {
+  grid-area: 1 / 1; display: block; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  opacity: 0; transition: opacity .28s ease;
+}
+#lyric span.show { opacity: .9; }
 /* 歌单面板 */
 #plWrap {
   position: fixed; inset: 0; z-index: 30;
@@ -276,7 +278,7 @@ footer {
         <button id="themeBtn" type="button" aria-label="切换明暗主题">◐</button>
       </nav>
     </div>
-    <div id="lyric" aria-hidden="true"><span id="lyricText"></span></div>
+    <div id="lyric" aria-hidden="true"><span id="lyricA"></span><span id="lyricB"></span></div>
   </header>
 
   <main id="top">
@@ -534,8 +536,10 @@ footer {
   var plWrap = document.getElementById('plWrap');
   var plList = document.getElementById('plList');
   var plClose = document.getElementById('plClose');
-  var lyricEl = document.getElementById('lyric');
-  var lyricText = document.getElementById('lyricText');
+  var lyricA = document.getElementById('lyricA');
+  var lyricB = document.getElementById('lyricB');
+  var lyricActive = lyricA;
+  var lyricOther = lyricB;
   var toastEl = document.getElementById('toast');
   var userPaused = false;
   var order = [];
@@ -589,8 +593,12 @@ footer {
   function resetLyric() {
     shownLyric = null;
     clearTimeout(lyricSwapTimer);
-    lyricEl.classList.remove('show');
-    lyricText.textContent = '';
+    lyricA.classList.remove('show');
+    lyricA.textContent = '';
+    lyricB.classList.remove('show');
+    lyricB.textContent = '';
+    lyricActive = lyricA;
+    lyricOther = lyricB;
   }
   function updateLyric() {
     var lines = LYRICS[currentIndex()] || [];
@@ -603,10 +611,22 @@ footer {
     if (text === shownLyric) return;
     shownLyric = text;
     clearTimeout(lyricSwapTimer);
-    lyricEl.classList.remove('show');
+    var prev = lyricActive;
+    var next = lyricOther;
+    prev.classList.remove('show');
+    next.classList.remove('show');
+    next.textContent = text;
+    if (text) {
+      void next.offsetWidth;
+      next.classList.add('show');
+    }
+    lyricActive = next;
+    lyricOther = prev;
     lyricSwapTimer = setTimeout(function () {
-      lyricText.textContent = text;
-      if (text) lyricEl.classList.add('show');
+      if (prev !== lyricActive) {
+        prev.classList.remove('show');
+        prev.textContent = '';
+      }
     }, 320);
   }
   function loadCurrent() {
@@ -646,6 +666,7 @@ footer {
   bgm.addEventListener('pause', sync);
   bgm.addEventListener('timeupdate', updateLyric);
   bgm.addEventListener('seeked', updateLyric);
+  setInterval(function () { if (!bgm.paused) updateLyric(); }, 100);
   bgm.addEventListener('ended', function () {
     if (PLAYLIST.length > 1) nextTrack(true);
   });
