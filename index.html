@@ -260,6 +260,7 @@ footer {
 <body>
   <div id="progress" aria-hidden="true"></div>
   <audio id="bgm" preload="auto" playsinline></audio>
+  <audio id="bgm2" preload="auto" playsinline></audio>
   <div id="toast" aria-live="polite"></div>
 
   <div class="bg" aria-hidden="true">
@@ -396,12 +397,12 @@ footer {
   document.getElementById('year').textContent = new Date().getFullYear();
 
   var PLAYLIST = [
-    { file: 'bgm.mp3',  name: '绿色（dj版）', dur: '1:06' },
-    { file: 'bgm2.mp3', name: '给我一首歌的时间', dur: '1:23' },
-    { file: 'bgm3.mp3', name: '世界这么大还是遇见你（DJ版）', dur: '0:24' },
-    { file: 'bgm4.mp3?v=2', name: '爱是无畏的冒险', dur: '0:55' },
-    { file: 'bgm5.mp3', name: '都选C（缝纫机乐队）', dur: '3:02' },
-    { file: 'bgm6.mp3', name: '幻听（DJ版）', dur: '0:30' }
+    { file: 'bgm.mp3',  name: '绿色（dj版）', dur: '1:03', out: 62.5 },
+    { file: 'bgm2.mp3', name: '给我一首歌的时间', dur: '1:04', out: 64.0 },
+    { file: 'bgm3.mp3', name: '世界这么大还是遇见你（DJ版）', dur: '0:22', out: 21.5 },
+    { file: 'bgm4.mp3?v=2', name: '爱是无畏的冒险', dur: '0:55', out: 55.0 },
+    { file: 'bgm5.mp3', name: '都选C（缝纫机乐队）', dur: '2:54', out: 174.0 },
+    { file: 'bgm6.mp3', name: '幻听（DJ版）', dur: '0:30', out: 29.6 }
   ];
   var LYRICS = [
     [
@@ -531,6 +532,11 @@ footer {
     ]
   ];
   var bgm = document.getElementById('bgm');
+  var bgmSpare = document.getElementById('bgm2');
+  var fadeTimer = null;
+  var fadeInTimer = null;
+  var needsFadeIn = false;
+  var FADE_SEG = 0.8;
   var musicBtn = document.getElementById('musicBtn');
   var listBtn = document.getElementById('listBtn');
   var plWrap = document.getElementById('plWrap');
@@ -629,14 +635,62 @@ footer {
       }
     }, 320);
   }
+  function showTrackInfo(idx) {
+    musicBtn.title = '背景音乐：' + PLAYLIST[idx].name;
+    resetLyric();
+    renderPlaylist();
+    toast('♪ ' + PLAYLIST[idx].name);
+  }
+  function preloadNext() {
+    if (PLAYLIST.length < 2) return;
+    var nextIdx = order[(pos + 1) % order.length];
+    bgmSpare.src = PLAYLIST[nextIdx].file;
+    bgmSpare.loop = false;
+    bgmSpare.load();
+    bgmSpare.volume = 0;
+  }
+  function cancelTransition() {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (fadeInTimer) { clearInterval(fadeInTimer); fadeInTimer = null; }
+    if (bgmSpare) {
+      try { bgmSpare.pause(); } catch (e) {}
+      try { bgmSpare.currentTime = 0; } catch (e) {}
+      bgmSpare.volume = 0;
+    }
+    bgm.volume = 1;
+    needsFadeIn = false;
+  }
+  function fadeInActive(dur) {
+    if (fadeInTimer) { clearInterval(fadeInTimer); fadeInTimer = null; }
+    var audio = bgm;
+    var started = Date.now();
+    var ms = (dur || FADE_SEG) * 1000;
+    audio.volume = 0;
+    fadeInTimer = setInterval(function () {
+      if (audio !== bgm) {
+        clearInterval(fadeInTimer);
+        fadeInTimer = null;
+        return;
+      }
+      var k = (Date.now() - started) / ms;
+      if (k >= 1) {
+        audio.volume = 1;
+        clearInterval(fadeInTimer);
+        fadeInTimer = null;
+      } else {
+        audio.volume = k;
+      }
+    }, 50);
+  }
   function loadCurrent() {
+    cancelTransition();
     var t = PLAYLIST[currentIndex()];
     bgm.src = t.file;
     bgm.loop = PLAYLIST.length === 1;
-    musicBtn.title = '背景音乐：' + t.name;
-    resetLyric();
-    renderPlaylist();
-    toast('♪ ' + t.name);
+    bgm.volume = 0;
+    needsFadeIn = true;
+    showTrackInfo(currentIndex());
+    preloadNext();
   }
   function sync() {
     var on = !bgm.paused;
@@ -648,6 +702,60 @@ footer {
     if (userPaused) return;
     var p = bgm.play();
     if (p && p.catch) p.catch(function () {});
+  }
+  function beginCrossfade(nextIdx, nextPos) {
+    if (fadeTimer) return;
+    if (fadeInTimer) { clearInterval(fadeInTimer); fadeInTimer = null; }
+    var old = bgm;
+    var next = bgmSpare;
+    next.currentTime = 0;
+    next.volume = 0;
+    needsFadeIn = false;
+    bgm = next;
+    bgmSpare = old;
+    pos = nextPos;
+    showTrackInfo(nextIdx);
+    var p = next.play();
+    if (p && p.catch) p.catch(function () {});
+    sync();
+    var started = Date.now();
+    fadeTimer = setInterval(function () {
+      var k = (Date.now() - started) / (FADE_SEG * 1000);
+      if (k >= 1) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        try { old.pause(); } catch (e) {}
+        old.volume = 0;
+        try { old.currentTime = 0; } catch (e) {}
+        next.volume = 1;
+        preloadNext();
+      } else {
+        next.volume = k;
+        old.volume = 1 - k;
+      }
+    }, 50);
+  }
+  function advance() {
+    if (PLAYLIST.length < 2 || fadeTimer) return;
+    var nextPos = pos + 1;
+    var nextIdx = order[nextPos % order.length];
+    if (bgmSpare.readyState >= 2) {
+      beginCrossfade(nextIdx, nextPos);
+    } else {
+      pos = nextPos;
+      loadCurrent();
+      tryPlay();
+    }
+  }
+  function pauseAll() {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (fadeInTimer) { clearInterval(fadeInTimer); fadeInTimer = null; }
+    try { bgm.pause(); } catch (e) {}
+    try { bgmSpare.pause(); } catch (e) {}
+    bgm.volume = 1;
+    bgmSpare.volume = 0;
+    needsFadeIn = false;
+    preloadNext();
   }
   function nextTrack(play) {
     pos++;
@@ -662,17 +770,32 @@ footer {
     tryPlay();
     closePlaylist();
   }
-  bgm.addEventListener('play', sync);
-  bgm.addEventListener('pause', sync);
-  bgm.addEventListener('timeupdate', updateLyric);
-  bgm.addEventListener('seeked', updateLyric);
-  setInterval(function () { if (!bgm.paused) updateLyric(); }, 100);
-  bgm.addEventListener('ended', function () {
-    if (PLAYLIST.length > 1) nextTrack(true);
-  });
+  function bindAudio(a) {
+    a.addEventListener('play', function () {
+      if (a !== bgm) return;
+      if (needsFadeIn) {
+        needsFadeIn = false;
+        fadeInActive(FADE_SEG);
+      }
+      sync();
+    });
+    a.addEventListener('pause', function () { if (a === bgm) sync(); });
+    a.addEventListener('timeupdate', function () { if (a === bgm) updateLyric(); });
+    a.addEventListener('seeked', function () { if (a === bgm) updateLyric(); });
+    a.addEventListener('ended', function () { if (a === bgm) advance(); });
+  }
+  bindAudio(bgm);
+  bindAudio(bgmSpare);
+  setInterval(function () {
+    if (bgm.paused) return;
+    updateLyric();
+    if (fadeTimer || PLAYLIST.length < 2) return;
+    var t = PLAYLIST[currentIndex()];
+    if (t.out && bgm.currentTime >= t.out) advance();
+  }, 100);
   musicBtn.addEventListener('click', function () {
     if (bgm.paused) { userPaused = false; tryPlay(); }
-    else { userPaused = true; bgm.pause(); }
+    else { userPaused = true; pauseAll(); }
   });
   listBtn.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -698,12 +821,12 @@ footer {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       wasPlayingBeforeHide = !bgm.paused;
-      bgm.pause();
+      pauseAll();
     } else if (wasPlayingBeforeHide && !userPaused) {
       tryPlay();
     }
   });
-  window.addEventListener('pagehide', function () { bgm.pause(); });
+  window.addEventListener('pagehide', function () { pauseAll(); });
   var prog = document.getElementById('progress');
   var toTop = document.getElementById('toTop');
   function onScroll() {
